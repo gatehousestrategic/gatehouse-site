@@ -39,6 +39,8 @@ Deno.serve(async (req) => {
     const { data: it } = await db.from("portal_items").select("*")
       .eq("id", item_id).eq("client_id", s.client_id).maybeSingle();
     if (!it) return json({ ok: false, error: "not_found" }, 404);
+    // Items limited to some codes (code_ids set) are only for those codes.
+    if (it.code_ids && !s.admin && !it.code_ids.includes(s.code_id)) return json({ ok: false, error: "not_found" }, 404);
 
     await db.from("portal_events").insert({
       kind: "item_open", client_id: s.client_id, code_id: s.code_id, item_id: it.id, admin: !!s.admin,
